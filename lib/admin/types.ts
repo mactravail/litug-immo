@@ -81,6 +81,8 @@ export type AuditAction =
   | 'update_phase_status'
   | 'release_funds'
   | 'assign_role'
+  | 'suspend_user'
+  | 'reactivate_user'
   | 'rotate_inspector'
   | 'update_anomaly'
   | 'assign_task'
@@ -128,6 +130,8 @@ export interface AuditLogEntry {
 
 export type TeamRole = 'admin' | 'procurement' | 'site_agent' | 'inspector' | 'controller' | 'prospector';
 
+export type TeamMemberStatus = 'active' | 'suspended' | 'revoked';
+
 export interface TeamMember {
   id: string;
   displayName: string;
@@ -135,7 +139,8 @@ export interface TeamMember {
   contact?: string;
   /** For inspectors: project ids currently assigned (rotation lever, §8.4). */
   assignedProjectIds: string[];
-  status: 'active' | 'inactive';
+  /** Access lifecycle — mirrors user_roles.status (§5). Suspended = kept, but locked out. */
+  status: TeamMemberStatus;
   createdAt: string;
 }
 

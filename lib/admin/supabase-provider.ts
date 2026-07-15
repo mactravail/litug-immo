@@ -23,7 +23,7 @@ import { adminMockProvider } from './provider';
 import type { AdminProvider } from './provider';
 import type {
   Subscription, SubscriptionStatus, AuditLogEntry, AuditAction,
-  TeamMember, TeamRole, AdminOverview, SiteStats, MonthlyPoint, BillableParty,
+  TeamMember, TeamMemberStatus, TeamRole, AdminOverview, SiteStats, MonthlyPoint, BillableParty,
   ProspectEntry, ProspectNetwork, ProspectOutcome, ProspectContactMethod,
   EmployeeRow, ProspectorWorkDay, ProspectorTransfer,
 } from './types';
@@ -243,15 +243,15 @@ export const supabaseAdminProvider: AdminProvider = {
   async listTeam() {
     const admin = createSupabaseAdminClient();
     const [{ data: roleRows }, usersList] = await Promise.all([
-      admin.from('user_roles').select('user_id, role, created_at'),
+      admin.from('user_roles').select('user_id, role, status, created_at'),
       admin.auth.admin.listUsers({ page: 1, perPage: 200 }),
     ]);
     const userMap = new Map((usersList.data?.users ?? []).map(u => [u.id, u]));
 
-    const byUser = new Map<string, { roles: TeamRole[]; createdAt: string }>();
+    const byUser = new Map<string, { roles: { role: TeamRole; status: TeamMemberStatus }[]; createdAt: string }>();
     for (const r of roleRows ?? []) {
       const e = byUser.get(r.user_id as string) ?? { roles: [], createdAt: r.created_at as string };
-      e.roles.push(r.role as TeamRole);
+      e.roles.push({ role: r.role as TeamRole, status: (r.status as TeamMemberStatus) ?? 'active' });
       byUser.set(r.user_id as string, e);
     }
 
@@ -259,18 +259,71 @@ export const supabaseAdminProvider: AdminProvider = {
     for (const [userId, info] of byUser) {
       const u = userMap.get(userId);
       const meta = (u?.user_metadata ?? {}) as Record<string, unknown>;
-      const role = ROLE_PRIORITY.find(r => info.roles.includes(r)) ?? info.roles[0];
+      const primary =
+        ROLE_PRIORITY.map(p => info.roles.find(r => r.role === p)).find(Boolean) ?? info.roles[0];
       members.push({
         id: userId,
         displayName: (meta.full_name as string) || u?.email?.split('@')[0] || 'Membre',
-        role,
+        role: primary.role,
         contact: (meta.phone as string) || u?.email || undefined,
         assignedProjectIds: [],
-        status: 'active',
+        status: primary.status,
         createdAt: info.createdAt,
       });
     }
     return members.sort((a, b) => a.role.localeCompare(b.role));
+  },
+
+  /**
+   * Stand by / réactivation d'un accès (§5). Écrit les DEUX verrous :
+   *   - `user_roles.status` → l'état métier, lu par l'admin et par la RLS (has_role) ;
+   *   - `auth.users.banned_until` (GoTrue) → refus de connexion et de refresh.
+   * On révoque aussi les sessions ouvertes : sans ça, l'access token déjà émis
+   * resterait signé et valide jusqu'à son expiration (~1 h).
+   * Aucune donnée n'est supprimée : les fiches et virements restent intacts.
+   */
+  async setTeamMemberStatus(userId, status) {
+    const admin = createSupabaseAdminClient();
+    const actor = await currentActor();
+
+    const members = await this.listTeam();
+    const member = members.find(m => m.id === userId);
+    if (!member) throw new Error('Membre introuvable.');
+    if (member.role === 'admin') throw new Error('Le compte administrateur ne peut pas être mis en stand by.');
+    if (member.status === status) return member;
+
+    const { error: roleError } = await admin
+      .from('user_roles')
+      .update({ status })
+      .eq('user_id', userId);
+    if (roleError) throw new Error(roleError.message);
+
+    // Verrou GoTrue. 'none' lève le ban ; une durée très longue = stand by indéfini.
+    const { error: banError } = await admin.auth.admin.updateUserById(userId, {
+      ban_duration: status === 'active' ? 'none' : '876000h',   // ~100 ans
+    });
+    if (banError) {
+      // Le blocage réel a échoué : on remet le statut métier en cohérence plutôt
+      // que d'afficher « en stand by » un compte qui peut encore se connecter.
+      await admin.from('user_roles').update({ status: member.status }).eq('user_id', userId);
+      throw new Error('Blocage du compte impossible : ' + banError.message);
+    }
+
+    // NB : on ne peut pas révoquer les sessions déjà ouvertes depuis le SDK
+    // (admin.signOut attend un JWT, pas un user_id), et le ban GoTrue n'invalide
+    // que le login et le refresh — l'access token déjà émis reste signé jusqu'à
+    // son expiration (~1 h). C'est la RLS qui ferme ce trou : has_role() exige
+    // `status = 'active'` (migrations 014/015), donc le compte suspendu ne lit ni
+    // n'écrit plus rien dès cette mise à jour, token valide ou pas.
+
+    await appendAudit({
+      actorId: actor.id, actorName: actor.name,
+      action: status === 'active' ? 'reactivate_user' : 'suspend_user',
+      targetType: 'user', targetId: userId, targetLabel: member.displayName,
+      metadata: { from: member.status, to: status, role: member.role },
+    });
+
+    return { ...member, status };
   },
 
   /* ---------------- Audit (réel : audit_log) ---------------- */

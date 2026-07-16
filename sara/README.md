@@ -1,12 +1,30 @@
 # Sara — agent IA WhatsApp (Litug)
 
-Trois livrables dans ce dossier :
+> **MISE À JOUR (06/2026) — lire d'abord.**
+> - **Comportement de Sara = `regle_sara.md`** (source de vérité). Le prompt et l'outil de
+>   qualification sont définis **une seule fois** dans **`build-sara-workflow.js`** (fini les 3 copies
+>   divergentes). Régénérer le workflow importable : `node build-sara-workflow.js`.
+> - **Canal = 360dialog** (plus Meta) : réception via webhook 360dialog, envoi via `waba-v2.360dialog.io`,
+>   branche **vocale** (audio → ElevenLabs Scribe wolof → texte). Le déploiement *live* passe par
+>   `_apply-360dialog.js` (qui importe le même prompt/outil que le builder).
+> - **Score 0-100 + résumé auto + superficie + numéro de rappel** : nécessitent la migration
+>   **`../supabase/migrations/013_sara_lead_scoring.sql`** (colonnes `leads.score/summary/desired_surface/callback_phone`,
+>   `surface` exposée dans `public_lands`, vue `public_sellers`). À appliquer après 003.
+> - **Credentials supplémentaires** (en plus de Postgres `sara_role` + Anthropic) : header auth
+>   **`360dialog — D360-API-KEY`** (envoi + média) et **`ElevenLabs — xi-api-key`** (transcription).
+>
+> La section Meta ci-dessous (étape 4, webhook GET/hub.challenge) ne s'applique plus avec 360dialog.
+
+Livrables dans ce dossier :
 
 | Fichier | Rôle |
 |---|---|
+| `regle_sara.md` | **Règles de comportement** de Sara — source de vérité. |
+| `build-sara-workflow.js` | **Source unique** : génère `n8n-sara-workflow.json` (prompt + outil + nœuds). |
 | `../supabase/migrations/003_sara_agent.sql` | La **fenêtre étroite** + le **multi-locataire** (vue, rôle, GRANTs, tables config). |
-| `system-prompt-sara.md` | Le **system prompt** de Sara (déjà recopié dans le workflow). |
-| `n8n-sara-workflow.json` | Le **workflow n8n** importable. |
+| `../supabase/migrations/013_sara_lead_scoring.sql` | **Score/résumé/superficie** + `surface` exposée + vue `public_sellers`. |
+| `system-prompt-sara.md` | Ancien brouillon du prompt (référence ; le prompt vivant est dans `build-sara-workflow.js`). |
+| `n8n-sara-workflow.json` | Le **workflow n8n** importable (généré). |
 
 L'architecture de sécurité tient sur **deux couches** :
 - **Couche DB (cette migration)** = *quelles tables / quelles colonnes* Sara peut toucher. `sara_role` ne voit que la vue `public_lands` (8 colonnes), lit `whatsapp_numbers` + `seller_knowledge_base`, et lit/écrit `leads` + `conversations`. **Aucun** accès à `lands`, `documents`, `sellers`, CNI, prix d'achat.

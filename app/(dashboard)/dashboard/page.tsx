@@ -3,6 +3,7 @@ import { Users, BadgeCheck, MessageSquare, Clock, ArrowRight, AlertCircle } from
 import { getDataProvider } from '@/lib/data/provider';
 import { getAuthenticatedSellerId, getSellerAccount } from '@/lib/supabase-server';
 import { formatFcfa, isUpcoming } from '@/lib/utils';
+import { computeLeadScore, scoreDisplay } from '@/lib/lead-score';
 import type { Land, LeadStatus } from '@/lib/data/types';
 
 /* --- Helpers d'affichage (sémantique foncière conservée) --- */
@@ -36,13 +37,13 @@ function foncierBadge(land: Land): { label: string; cls: string } {
   return { label, cls };
 }
 
-// Pipeline commercial → pill + score d'intérêt.
-const PIPELINE: Record<LeadStatus, { pill: string; pillCls: string; score: string; scoreCls: string }> = {
-  qualifie:   { pill: 'Prêt à visiter',  pillCls: 'visit', score: '🔥 Chaud', scoreCls: 'hot' },
-  en_contact: { pill: 'En négociation',  pillCls: 'nego',  score: '🔥 Chaud', scoreCls: 'hot' },
-  converti:   { pill: 'Converti',        pillCls: 'visit', score: '🔥 Chaud', scoreCls: 'hot' },
-  nouveau:    { pill: 'À rappeler',      pillCls: 'call',  score: 'Tiède',    scoreCls: 'warm' },
-  perdu:      { pill: 'Perdu',           pillCls: 'lost',  score: 'Froid',    scoreCls: 'cold' },
+// Pipeline commercial → pill.
+const PIPELINE: Record<LeadStatus, { pill: string; pillCls: string }> = {
+  qualifie:   { pill: 'Prêt à visiter',  pillCls: 'visit' },
+  en_contact: { pill: 'En négociation',  pillCls: 'nego'  },
+  converti:   { pill: 'Converti',        pillCls: 'visit' },
+  nouveau:    { pill: 'À rappeler',      pillCls: 'call'  },
+  perdu:      { pill: 'Perdu',           pillCls: 'lost'  },
 };
 
 const WEEKDAYS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
@@ -200,11 +201,11 @@ export default async function DashboardPage() {
               <thead>
                 <tr>
                   <th>Prospect</th>
+                  <th>Score Sara</th>
                   <th>Budget</th>
                   <th>Zone</th>
                   <th>Terrain proposé</th>
                   <th>Statut</th>
-                  <th>Intérêt</th>
                 </tr>
               </thead>
               <tbody>
@@ -212,6 +213,8 @@ export default async function DashboardPage() {
                   const p = PIPELINE[lead.status];
                   const land = lead.interestedLandId ? landsMap[lead.interestedLandId] : undefined;
                   const badge = land ? foncierBadge(land) : null;
+                  const score = computeLeadScore(lead);
+                  const { emoji, cls } = scoreDisplay(score);
                   return (
                     <tr key={lead.id}>
                       <td>
@@ -225,6 +228,13 @@ export default async function DashboardPage() {
                           </div>
                         </Link>
                       </td>
+                      <td>
+                        <span className={`s-score-badge ${cls}`}>
+                          <span>{emoji}</span>
+                          <span className="s-score-num">{score}</span>
+                          <span className="s-score-max">/100</span>
+                        </span>
+                      </td>
                       <td className="s-mono">{lead.budgetFcfa ? formatFcfa(lead.budgetFcfa) : '—'}</td>
                       <td>{lead.desiredZone ?? '—'}</td>
                       <td>
@@ -236,7 +246,6 @@ export default async function DashboardPage() {
                         ) : <span style={{ color: 'var(--s-mut)' }}>—</span>}
                       </td>
                       <td><span className={`s-pill ${p.pillCls}`}>{p.pill}</span></td>
-                      <td><span className={`s-score ${p.scoreCls}`}>{p.score}</span></td>
                     </tr>
                   );
                 })}

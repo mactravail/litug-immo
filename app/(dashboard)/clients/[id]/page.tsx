@@ -7,6 +7,7 @@ import { DocumentTypeBadge } from '@/components/ui/DocumentTypeBadge';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { LeadStatusActions } from './LeadStatusActions';
 import { formatFcfa, formatDate } from '@/lib/utils';
+import { computeLeadScore, scoreDisplay } from '@/lib/lead-score';
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -28,6 +29,9 @@ export default async function LeadDetailPage({ params }: Props) {
   if (!lead) notFound();
 
   const interestedLand = lead.interestedLandId ? await dp.getLand(lead.interestedLandId) : null;
+
+  const score = computeLeadScore(lead);
+  const { emoji, cls } = scoreDisplay(score);
 
   return (
     <div>
@@ -89,6 +93,44 @@ export default async function LeadDetailPage({ params }: Props) {
 
         {/* Colonne latérale */}
         <div className="space-y-5">
+          {/* Score Sara */}
+          <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5">
+            <p className="text-xs text-muted font-semibold uppercase tracking-wider mb-3">Score Sara</p>
+            <div className="flex items-center justify-between">
+              <span className={`s-score-badge ${cls}`} style={{ fontSize: 14, padding: '5px 12px' }}>
+                <span>{emoji}</span>
+                <span className="s-score-num">{score}</span>
+                <span className="s-score-max">/100</span>
+              </span>
+              <span className="text-xs text-muted">
+                {cls === 'hot' ? 'Prospect chaud' : cls === 'warm' ? 'Prospect tiède' : 'Prospect froid'}
+              </span>
+            </div>
+            <div className="s-score-bar-wrap">
+              <div className="s-score-bar-track">
+                <div className={`s-score-bar-fill ${cls}`} style={{ width: `${score}%` }} />
+              </div>
+            </div>
+            <div className="mt-3 space-y-1.5 text-xs text-muted">
+              <div className="flex items-center gap-2">
+                <span>{['qualifie','en_contact','converti'].includes(lead.status) ? '✅' : '⬜'}</span>
+                <span>Visite demandée (+40)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>{lead.budgetFcfa ? '✅' : '⬜'}</span>
+                <span>Budget communiqué (+20)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>{lead.phone ? '✅' : '⬜'}</span>
+                <span>Téléphone donné (+20)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span>{lead.interestedLandId ? '✅' : '⬜'}</span>
+                <span>Terrain choisi (+20)</span>
+              </div>
+            </div>
+          </div>
+
           {/* Statut + action */}
           <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5">
             <div className="flex items-center justify-between mb-3">

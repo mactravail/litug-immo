@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, Clock, ClipboardList, Wallet } from 'lucide-react';
+import { ArrowLeft, Clock, ClipboardList, Wallet, KeyRound } from 'lucide-react';
 import { getAdminProvider } from '@/lib/admin/provider';
 import { TEAM_ROLE_LABEL } from '@/lib/admin/labels';
 import { TaskBadge, PriorityBadge } from '@/components/admin/WorkforceBadges';
+import { AccessStatusToggle, StandByBadge } from '@/components/admin/AccessStatusToggle';
 import { ReconciliationCard } from '@/components/admin/ReconciliationCard';
 import { formatDateShort, formatTime } from '@/lib/utils';
 
@@ -20,12 +21,41 @@ export default async function AdminEmployeDetailPage({ params }: { params: Promi
       </Link>
 
       <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5">
-        <h1 className="font-display text-2xl font-semibold text-text">{member.displayName}</h1>
+        <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="font-display text-2xl font-semibold text-text">{member.displayName}</h1>
+          {member.status !== 'active' && <StandByBadge />}
+        </div>
         <p className="text-sm text-muted mt-1">{TEAM_ROLE_LABEL[member.role]} · {member.contact ?? '—'}</p>
         <p className="text-xs text-muted mt-2">
           <Clock size={12} className="inline text-accent" /> {totalHours.toFixed(1)} h travaillées · {sessions.length} session(s)
         </p>
       </div>
+
+      {/* Accès au dashboard — stand by / réactivation (§5). Jamais de suppression. */}
+      <section>
+        <h2 className="font-display text-lg font-semibold text-text mb-3 flex items-center gap-2">
+          <KeyRound size={17} className="text-accent" /> Accès au dashboard
+        </h2>
+        <div className="bg-white rounded-2xl border border-stone-100 shadow-sm p-5 space-y-3">
+          <p className="text-sm text-text">
+            {member.status === 'active'
+              ? `${member.displayName} peut se connecter à son espace et saisir son travail.`
+              : `${member.displayName} est en stand by : la connexion à son espace est refusée.`}
+          </p>
+          <p className="text-xs text-muted">
+            Le stand by remplace la suppression du compte : rien n’est effacé — ses tâches, ses heures
+            pointées, ses avances et ses comptes rendus restent enregistrés et consultables sur cette
+            fiche. Tu peux le réactiver à tout moment. L’action est tracée dans le journal d’audit.
+          </p>
+          <div className="pt-1">
+            <AccessStatusToggle
+              memberId={member.id}
+              memberName={member.displayName}
+              status={member.status}
+            />
+          </div>
+        </div>
+      </section>
 
       {/* Tâches */}
       <section>

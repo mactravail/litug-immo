@@ -3,6 +3,7 @@ import { getAdminProvider } from '@/lib/admin/provider';
 import { getMustafProvider } from '@/lib/mustaf/provider';
 import { TEAM_ROLE_LABEL } from '@/lib/admin/labels';
 import { AssignRoleForm } from '@/components/admin/AssignRoleForm';
+import { StandByBadge } from '@/components/admin/AccessStatusToggle';
 import { FormButton } from '@/components/admin/FormButton';
 import { rotateInspector } from '@/app/(admin)/admin/actions';
 
@@ -26,7 +27,10 @@ export default async function AdminEquipePage() {
           {team.map(m => (
             <div key={m.id} className="flex items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
-                <p className="text-sm font-medium text-text">{m.displayName}</p>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="text-sm font-medium text-text">{m.displayName}</p>
+                  {m.status !== 'active' && <StandByBadge />}
+                </div>
                 <p className="text-[11px] text-muted">{m.contact ?? '—'}</p>
               </div>
               <div className="flex items-center gap-3 shrink-0">

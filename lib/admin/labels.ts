@@ -73,6 +73,8 @@ export const AUDIT_ACTION_LABEL: Record<AuditAction, string> = {
   update_phase_status: 'a fait avancer une phase',
   release_funds:       'a débloqué des fonds',
   assign_role:         'a assigné un rôle',
+  suspend_user:        'a mis un compte en stand by',
+  reactivate_user:     'a réactivé un compte',
   rotate_inspector:    'a fait tourner un inspecteur',
   update_anomaly:      'a traité une anomalie',
   assign_task:         'a assigné une tâche',

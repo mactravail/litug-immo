@@ -17,8 +17,8 @@
   --a-line: rgba(255, 255, 255, 0.07);
   --a-line2: rgba(255, 255, 255, 0.12);
   --a-txt: #f3f1ea;
-  --a-mut: #9aa2ad;
-  --a-mut2: #6b7280;
+  --a-mut: #aeb6c1;   /* ~8:1 sur --a-card : lisible même en 11-12px */
+  --a-mut2: #8b939e;  /* ~5:1 : libellés secondaires / placeholders */
   --a-gold: #e2a53f;
   --a-gold-soft: rgba(226, 165, 63, 0.14);
   --a-green: #34c77b;
@@ -27,6 +27,22 @@
   --a-blue-soft: rgba(91, 157, 249, 0.12);
   --a-red: #f1646c;
   --a-red-soft: rgba(241, 100, 108, 0.1);
+
+  /* Statuts sur fond sombre : fond teinté discret + texte clair lisible.
+     (Les utilitaires Tailwind clairs -50/-100/-200/-600…-900 y sont
+     remappés plus bas ; cf. « Couleurs sémantiques ».) */
+  --a-blue-tint:  rgba(91, 157, 249, 0.13);
+  --a-blue-line:  rgba(91, 157, 249, 0.30);
+  --a-blue-txt:   #8fbcff;
+  --a-green-tint: rgba(52, 199, 123, 0.13);
+  --a-green-line: rgba(52, 199, 123, 0.28);
+  --a-green-txt:  #56d99a;
+  --a-red-tint:   rgba(241, 100, 108, 0.13);
+  --a-red-line:   rgba(241, 100, 108, 0.30);
+  --a-red-txt:    #ff9096;
+  --a-amber-tint: rgba(226, 165, 63, 0.14);
+  --a-amber-line: rgba(226, 165, 63, 0.30);
+  --a-amber-txt:  #f0c878;
 
   --a-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
@@ -48,6 +64,7 @@
   --color-ink: var(--a-bg2);
   --color-on-ink: var(--a-txt);
   --color-on-ink-muted: var(--a-mut);
+  --color-paper-2: var(--a-card2);
 
   background: radial-gradient(1200px 700px at 85% -10%, #0a1320 0%, #0b0c0e 55%);
   color: var(--a-txt);
@@ -58,11 +75,14 @@
        chaque page. --- */
 .admin-shell .bg-white,
 .admin-shell .bg-surface { background-color: var(--a-card) !important; }
+/* `[class*="bg-stone-50/"]` attrape TOUTES les variantes d'opacité
+   (/40, /50, /60…) : sans ça un gris clair translucide sur fond sombre
+   donne une bande gris moyen où le texte devient illisible. */
 .admin-shell .bg-stone-50,
 .admin-shell .bg-stone-100,
 .admin-shell .bg-stone-200,
-.admin-shell .bg-stone-50\/50,
-.admin-shell .bg-stone-100\/50 { background-color: var(--a-card2) !important; }
+.admin-shell [class*="bg-stone-50/"],
+.admin-shell [class*="bg-stone-100/"] { background-color: var(--a-card2) !important; }
 .admin-shell .border-stone-50,
 .admin-shell .border-stone-100,
 .admin-shell .border-stone-200,
@@ -90,6 +110,78 @@
 .admin-shell input::placeholder,
 .admin-shell textarea::placeholder { color: var(--a-mut2); }
 
+/* ============================================================
+   Couleurs sémantiques (statuts) en mode sombre.
+   Les pages écrivent les statuts avec des utilitaires Tailwind CLAIRS
+   (bg-sky-50 / text-sky-700 / border-emerald-200…). Sur fond sombre
+   ça donne des pavés délavés avec du texte foncé → illisible.
+   On les remappe ici une seule fois pour tout le back-office :
+   fond teinté discret + trait + texte clair.
+   ⚠️ Uniquement en sombre (`:not(.admin-light)`) — en clair les
+   valeurs Tailwind d'origine sont déjà bonnes, on n'y touche pas.
+   Les couleurs restent SÉMANTIQUES (vert = ok, rouge = alerte…) :
+   on change la luminosité, jamais la signification (CLAUDE.md §9).
+   Les aplats pleins (-400/-500/-600/-700 : graphiques, boutons,
+   pastilles) ne sont pas touchés : leur texte est déjà blanc.
+   ============================================================ */
+
+/* --- Fonds (y compris variantes d'opacité : bg-sky-50/50, /60…) --- */
+.admin-shell:not(.admin-light) .bg-sky-50,
+.admin-shell:not(.admin-light) [class*="bg-sky-50/"],
+.admin-shell:not(.admin-light) .bg-sky-100      { background-color: var(--a-blue-tint) !important; }
+.admin-shell:not(.admin-light) .bg-emerald-50,
+.admin-shell:not(.admin-light) [class*="bg-emerald-50/"],
+.admin-shell:not(.admin-light) .bg-emerald-100  { background-color: var(--a-green-tint) !important; }
+.admin-shell:not(.admin-light) .bg-red-50,
+.admin-shell:not(.admin-light) [class*="bg-red-50/"],
+.admin-shell:not(.admin-light) .bg-red-100      { background-color: var(--a-red-tint) !important; }
+.admin-shell:not(.admin-light) .bg-amber-50,
+.admin-shell:not(.admin-light) [class*="bg-amber-50/"],
+.admin-shell:not(.admin-light) .bg-amber-100    { background-color: var(--a-amber-tint) !important; }
+
+/* --- Traits --- */
+.admin-shell:not(.admin-light) .border-sky-200,
+.admin-shell:not(.admin-light) .border-sky-100      { border-color: var(--a-blue-line) !important; }
+.admin-shell:not(.admin-light) .border-emerald-200,
+.admin-shell:not(.admin-light) .border-emerald-100  { border-color: var(--a-green-line) !important; }
+.admin-shell:not(.admin-light) .border-red-200,
+.admin-shell:not(.admin-light) .border-red-100      { border-color: var(--a-red-line) !important; }
+.admin-shell:not(.admin-light) .border-amber-200,
+.admin-shell:not(.admin-light) .border-amber-100    { border-color: var(--a-amber-line) !important; }
+
+/* --- Textes (les nuances foncées de Tailwind sont illisibles ici) ---
+   Exception `[class*="bg-white/"]` : boutons blancs flottants posés sur
+   une photo (ex. supprimer une image) — leur fond reste blanc. */
+.admin-shell:not(.admin-light) .text-sky-600,
+.admin-shell:not(.admin-light) .text-sky-700,
+.admin-shell:not(.admin-light) .text-sky-800       { color: var(--a-blue-txt) !important; }
+.admin-shell:not(.admin-light) .text-emerald-600,
+.admin-shell:not(.admin-light) .text-emerald-700,
+.admin-shell:not(.admin-light) .text-emerald-800   { color: var(--a-green-txt) !important; }
+.admin-shell:not(.admin-light) .text-red-500:not([class*="bg-white/"]),
+.admin-shell:not(.admin-light) .text-red-600:not([class*="bg-white/"]),
+.admin-shell:not(.admin-light) .text-red-700:not([class*="bg-white/"]) { color: var(--a-red-txt) !important; }
+.admin-shell:not(.admin-light) .text-amber-500,
+.admin-shell:not(.admin-light) .text-amber-600,
+.admin-shell:not(.admin-light) .text-amber-700,
+.admin-shell:not(.admin-light) .text-amber-800,
+.admin-shell:not(.admin-light) .text-amber-900     { color: var(--a-amber-txt) !important; }
+
+/* Boutons & pastilles « accent » (ambré) : `text-white` dessus tombe à
+   ~2,2:1 — illisible. Encre sombre sur ambré ≈ 9:1, comme le badge de
+   navigation qui le fait déjà. Vaut pour le sombre ET le clair.
+   Spécificité (0,2,0) > .text-white (0,1,0) : pas besoin de !important. */
+.admin-shell .bg-accent { color: #1a1206; }
+
+/* ============================================================
+   Lisibilité du texte fin. Le back-office abuse du 10/11px (tables,
+   badges, libellés) : illisible sur écran dense. On remonte d'un cran
+   au niveau du thème plutôt que dans ~130 endroits du JSX.
+   ============================================================ */
+.admin-shell .text-\[9px\]  { font-size: 10px; }
+.admin-shell .text-\[10px\] { font-size: 11px; line-height: 1.4; }
+.admin-shell .text-\[11px\] { font-size: 12px; line-height: 1.45; }
+
 .admin-shell .a-mono { font-family: var(--a-mono); font-variant-numeric: tabular-nums; }
 
 /* ---- Sidebar (desktop) ---- */
@@ -112,3 +204,116 @@
 .a-mobnav { background: var(--a-bg2); border-top: 1px solid var(--a-line); }
 .a-mobnav a { color: var(--a-mut); }
 .a-mobnav a.a-active { color: var(--a-gold); }
+
+/* ============================================================
+   Admin — thème CLAIR (light). Activé via la classe .admin-light
+   sur .admin-shell (lue depuis le cookie admin-theme, écrite par
+   AdminThemeToggle). Palette monochrome Litug (6 gris) + accent
+   ambré admin conservé — identité « poste de commande » préservée.
+   ============================================================ */
+
+.admin-shell.admin-light {
+  /* Palette claire */
+  --a-bg: #f5f5f5;
+  --a-bg2: #ffffff;
+  --a-card: #ffffff;
+  --a-card2: #f8f8f8;
+  --a-line: rgba(0, 0, 0, 0.07);
+  --a-line2: rgba(0, 0, 0, 0.11);
+  --a-txt: #1a1a1a;
+  --a-mut: #6b6b6b;      /* ~5,7:1 sur blanc */
+  --a-mut2: #6f6f6f;     /* ~4,9:1 — libellés secondaires / placeholders */
+  --a-gold: #c5892e;
+  /* Ambré lisible EN TEXTE sur fond clair : #c5892e ne fait que 2,7:1.
+     Réservé au texte/icônes ; les aplats gardent --a-gold. */
+  --a-gold-txt: #8a5c14;
+  --a-gold-soft: rgba(197, 137, 46, 0.12);
+  --a-green: #16a34a;
+  --a-green-soft: rgba(22, 163, 74, 0.10);
+  --a-blue: #2563eb;
+  --a-blue-soft: rgba(37, 99, 235, 0.10);
+  --a-red: #dc2626;
+  --a-red-soft: rgba(220, 38, 38, 0.09);
+
+  /* Tokens Tailwind — remplacent les valeurs sombres */
+  --color-bg: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-text: #1a1a1a;
+  --color-muted: #6b6b6b;
+  --color-line: rgba(0, 0, 0, 0.08);
+  --color-accent: #c5892e;
+  --color-accent-bright: #d4943a;
+  --color-accent-light: rgba(197, 137, 46, 0.12);
+  --color-gold: #c5892e;
+  --color-gold-soft: rgba(197, 137, 46, 0.12);
+  --color-gold-light: rgba(197, 137, 46, 0.12);
+  --color-ink: #1a1a1a;
+  --color-on-ink: #ffffff;
+  /* Posé sur --color-ink (carte sombre) même en thème clair : doit rester
+     un gris CLAIR, sinon gris sur gris foncé (3,3:1). */
+  --color-on-ink-muted: #b5b5b5;
+  --color-paper-2: #f1f1f1;
+
+  background: radial-gradient(1200px 700px at 85% -10%, #eef2f9 0%, #f5f5f5 55%);
+  color: var(--a-txt);
+}
+
+/* Annule les overrides sombres — bg / borders / shadows
+   Spécificité (0,3,0) > dark overrides (0,2,0) : gagne avec !important. */
+.admin-shell.admin-light .bg-white,
+.admin-shell.admin-light .bg-surface      { background-color: #ffffff !important; }
+.admin-shell.admin-light .bg-stone-50,
+.admin-shell.admin-light .bg-stone-100,
+.admin-shell.admin-light .bg-stone-200,
+.admin-shell.admin-light [class*="bg-stone-50/"],
+.admin-shell.admin-light [class*="bg-stone-100/"] { background-color: #f8f8f8 !important; }
+.admin-shell.admin-light .border-stone-50,
+.admin-shell.admin-light .border-stone-100,
+.admin-shell.admin-light .border-stone-200,
+.admin-shell.admin-light .border-line     { border-color: rgba(0, 0, 0, 0.08) !important; }
+.admin-shell.admin-light .divide-stone-50  > :not([hidden]) ~ :not([hidden]),
+.admin-shell.admin-light .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(0, 0, 0, 0.08) !important; }
+.admin-shell.admin-light .shadow-sm,
+.admin-shell.admin-light .shadow,
+.admin-shell.admin-light .shadow-md       { box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04) !important; }
+.admin-shell.admin-light .text-ink,
+.admin-shell.admin-light .text-text       { color: #1a1a1a !important; }
+.admin-shell.admin-light .text-stone-400,
+.admin-shell.admin-light .text-stone-500,
+.admin-shell.admin-light .text-stone-600,
+.admin-shell.admin-light .text-stone-700,
+.admin-shell.admin-light .text-stone-900  { color: #6b6b6b !important; }
+.admin-shell.admin-light .hover\:bg-stone-50:hover,
+.admin-shell.admin-light .hover\:bg-stone-100:hover,
+.admin-shell.admin-light .hover\:bg-stone-50\/50:hover { background-color: #f3f3f3 !important; }
+
+/* Inputs */
+.admin-shell.admin-light input,
+.admin-shell.admin-light textarea,
+.admin-shell.admin-light select           { color: #1a1a1a; }
+.admin-shell.admin-light input::placeholder,
+.admin-shell.admin-light textarea::placeholder { color: #6f6f6f; }
+
+/* red-600 sur red-50 (badges « Priorité haute », « Ouverte ») = 4,36:1,
+   juste sous le seuil AA : on fonce d'un cran. */
+.admin-shell.admin-light .text-red-600    { color: #b3151d !important; }
+
+/* Ambré EN TEXTE sur fond clair : on passe sur --a-gold-txt (≈5,5:1).
+   Les aplats (bg-accent, badges) gardent l'ambré vif. */
+.admin-shell.admin-light .text-accent,
+.admin-shell.admin-light .text-gold       { color: var(--a-gold-txt) !important; }
+.admin-shell.admin-light .hover\:text-accent-bright:hover { color: #6f4a10 !important; }
+.admin-shell.admin-light .a-nav-link.a-active,
+.admin-shell.admin-light .a-mobnav a.a-active,
+.admin-shell.admin-light .a-profile-av    { color: var(--a-gold-txt); }
+.admin-shell.admin-light .a-side-sub,
+.admin-shell.admin-light .a-nav-h         { color: var(--a-mut2); }
+
+/* Logo : annule l'invert Tailwind du mode sombre */
+.admin-shell.admin-light .a-side img      { filter: none !important; }
+
+/* Badge nav : texte blanc sur fond ambré (override #1a1206 hardcodé) */
+.admin-shell.admin-light .a-nav-badge     { color: #ffffff; }
+
+/* Avatar profil : border adaptée au fond clair */
+.admin-shell.admin-light .a-profile-av   { border-color: rgba(197, 137, 46, 0.22); }

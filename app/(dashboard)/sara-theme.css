@@ -135,6 +135,27 @@
 .s-score.warm { color: var(--s-gold); }
 .s-score.cold { color: var(--s-mut); }
 
+/* Score Sara numérique — 🔥 95/100 */
+.s-score-badge {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 12px; font-weight: 700; letter-spacing: -0.2px;
+  padding: 3px 9px; border-radius: 99px;
+  white-space: nowrap;
+}
+.s-score-badge .s-score-num { font-variant-numeric: tabular-nums; }
+.s-score-badge .s-score-max { font-size: 10px; font-weight: 500; opacity: 0.6; }
+.s-score-badge.hot  { background: rgba(255,138,91,.13); color: #ff8a5b; }
+.s-score-badge.warm { background: var(--s-gold-soft);   color: var(--s-gold); }
+.s-score-badge.cold { background: var(--s-blue-soft);   color: var(--s-blue); }
+
+/* Barre de progression du score (fiche client sidebar) */
+.s-score-bar-wrap { margin-top: 10px; }
+.s-score-bar-track { height: 5px; border-radius: 99px; background: var(--s-line2); overflow: hidden; margin-top: 4px; }
+.s-score-bar-fill { height: 100%; border-radius: 99px; transition: width 0.4s ease; }
+.s-score-bar-fill.hot  { background: linear-gradient(90deg, #ff8a5b, #ff5e2e); }
+.s-score-bar-fill.warm { background: linear-gradient(90deg, var(--s-gold), #c98a2a); }
+.s-score-bar-fill.cold { background: linear-gradient(90deg, var(--s-blue), #3a6fb0); }
+
 /* ---- Activité Sara ---- */
 .s-sara-head { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--s-line); }
 .s-sara-head .s-av { width: 38px; height: 38px; background: linear-gradient(135deg, #34c77b, #1f8f55); font-size: 15px; position: relative; }

@@ -156,7 +156,7 @@ export function ProspectPipeline({ entries, focusId }: { entries: ProspectEntry[
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1 shrink-0">
-                  <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                  <span className={`whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                     {PROSPECT_OUTCOME_LABEL[e.outcome]}
                   </span>
                   <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_STATUS_STYLE[e.status]}`}>

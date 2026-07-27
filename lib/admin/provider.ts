@@ -11,7 +11,7 @@
 
 import type {
   Subscription, SubscriptionStatus, AuditLogEntry, AuditAction,
-  TeamMember, AdminOverview, MustafProjectRow, SiteStats, MonthlyPoint,
+  TeamMember, TeamMemberStatus, AdminOverview, MustafProjectRow, SiteStats, MonthlyPoint,
   Task, TaskPriority, CashAdvance, AdvanceReceipt, FieldReport, Incident,
   IncidentStatus, EmployeeRow, AdvanceReconciliation, ReportReview, WorkSession,
   Invoice, BillableParty, InvoiceRecipientType, ProspectEntry, ProspectorTransfer,
@@ -109,6 +109,11 @@ export interface AdminProvider {
   // Team & roles
   listTeam(): Promise<TeamMember[]>;
   assignRole(input: { displayName: string; role: TeamMember['role']; contact?: string }): Promise<TeamMember>;
+  /**
+   * Met un accès en stand by (`suspended`) ou le réactive (`active`), §5.
+   * Ne supprime jamais rien : le membre et son travail restent visibles.
+   */
+  setTeamMemberStatus(userId: string, status: TeamMemberStatus): Promise<TeamMember>;
   rotateInspector(inspectorId: string, projectId: string): Promise<TeamMember>;
   // Anomalies
   listAnomalies(): Promise<Anomaly[]>;
@@ -547,6 +552,21 @@ export const adminMockProvider: AdminProvider = {
     };
     SEED_TEAM.push(member);
     appendAudit({ action: 'assign_role', targetType: 'user', targetId: member.id, targetLabel: input.displayName, metadata: { role: input.role } });
+    return member;
+  },
+
+  async setTeamMemberStatus(userId, status) {
+    const member = SEED_TEAM.find(t => t.id === userId);
+    if (!member) throw new Error('Membre introuvable.');
+    // Le fondateur ne peut pas se couper l'accès à lui-même (§5 : plus aucun admin = espace mort).
+    if (member.role === 'admin') throw new Error('Le compte administrateur ne peut pas être mis en stand by.');
+    const from = member.status;
+    member.status = status;
+    appendAudit({
+      action: status === 'active' ? 'reactivate_user' : 'suspend_user',
+      targetType: 'user', targetId: userId, targetLabel: member.displayName,
+      metadata: { from, to: status, role: member.role },
+    });
     return member;
   },
 

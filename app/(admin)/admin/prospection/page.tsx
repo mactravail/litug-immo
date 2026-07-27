@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import {
   MessageSquare, UserPlus, CheckCircle2, XCircle, Clock3,
-  Clock, CalendarDays, Phone, Mail, User, Banknote,
+  Clock, CalendarDays, Phone, Mail, User, Banknote, PauseCircle,
 } from 'lucide-react';
 import { getAdminProvider } from '@/lib/admin/provider';
 import { ProspectionMarkRead } from '@/components/admin/ProspectionMarkRead';
 import { SendTransferForm } from '@/components/admin/SendTransferForm';
+import { ProspectorStatusToggle } from '@/components/admin/ProspectorStatusToggle';
 import {
   PROSPECT_NETWORK_LABEL, PROSPECT_CONTACT_LABEL,
   PROSPECT_OUTCOME_LABEL, PROSPECT_OUTCOME_STYLE,
@@ -114,11 +115,16 @@ export default async function AdminProspectionPage() {
                   <div className="p-4 border-b border-stone-100">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <div className="w-8 h-8 rounded-full bg-stone-100 flex items-center justify-center shrink-0">
                             <User size={15} className="text-muted" />
                           </div>
                           <p className="font-semibold text-text truncate">{m.displayName}</p>
+                          {m.status !== 'active' && (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
+                              <PauseCircle size={10} /> En stand by
+                            </span>
+                          )}
                         </div>
                         {contact && (
                           <div className="flex items-center gap-1.5 mt-1.5 ml-10">
@@ -188,6 +194,15 @@ export default async function AdminProspectionPage() {
                   {/* Envoyer un paiement */}
                   <div className="px-4 py-3">
                     <SendTransferForm prospectorId={m.id} prospectorName={m.displayName} />
+                  </div>
+
+                  {/* Accès au dashboard — stand by / réactivation */}
+                  <div className="px-4 py-3 border-t border-stone-100">
+                    <ProspectorStatusToggle
+                      prospectorId={m.id}
+                      prospectorName={m.displayName}
+                      status={m.status}
+                    />
                   </div>
                 </div>
               );
@@ -306,7 +321,7 @@ export default async function AdminProspectionPage() {
                       </td>
                       <td className="px-5 py-3 text-muted">{PROSPECT_NETWORK_LABEL[e.network]}</td>
                       <td className="px-5 py-3">
-                        <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                        <span className={`inline-block whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                           {PROSPECT_OUTCOME_LABEL[e.outcome]}
                         </span>
                       </td>
@@ -340,7 +355,7 @@ export default async function AdminProspectionPage() {
                         <p className="text-[11px] text-muted">{formatFollowers(e.followers)} abonnés</p>
                       )}
                     </div>
-                    <span className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                    <span className={`shrink-0 whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                       {PROSPECT_OUTCOME_LABEL[e.outcome]}
                     </span>
                   </div>

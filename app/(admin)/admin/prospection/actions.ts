@@ -14,34 +14,9 @@ export async function markProspectionSeen() {
   });
 }
 
-export type ProspectorStatusState = { error?: string; ok?: boolean } | null;
-
-/**
- * Met un prospecteur en stand by, ou le réactive (§5).
- * Rien n'est supprimé : ses fiches, ses heures et ses virements restent en base
- * et visibles ici — seul son accès est fermé.
- */
-export async function setProspectorStatusAction(
-  _prev: ProspectorStatusState,
-  formData: FormData,
-): Promise<ProspectorStatusState> {
-  try {
-    const prospectorId = (formData.get('prospectorId') as string)?.trim();
-    const next = formData.get('status') as string;
-
-    if (!prospectorId) return { error: 'Prospecteur manquant.' };
-    if (next !== 'active' && next !== 'suspended') return { error: 'Statut invalide.' };
-
-    await getAdminProvider().setTeamMemberStatus(prospectorId, next);
-
-    revalidatePath('/admin/prospection');
-    revalidatePath('/admin/employes');
-    revalidatePath('/admin/audit');
-    return { ok: true };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'Changement de statut impossible.' };
-  }
-}
+// Le stand by / la réactivation d'un accès vit désormais dans `../actions.ts`
+// (`setTeamMemberStatusAction`) : la même action sert les prospecteurs ET les
+// employés de terrain.
 
 export type SendTransferState = { error?: string; ok?: boolean } | null;
 

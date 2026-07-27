@@ -5,8 +5,9 @@ import { headers } from 'next/headers';
 import { getAdminProvider, ADMIN_USER_ID } from '@/lib/admin/provider';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { createSupabaseAdminClient } from '@/lib/supabase-admin';
+import { requireAdmin } from '@/lib/auth/require-admin';
 import { sendAccountApproved } from '@/lib/email/send';
-import type { SubscriptionStatus, TeamRole, TaskPriority } from '@/lib/admin/types';
+import type { SubscriptionStatus, TeamRole, TaskPriority, TeamMemberStatus } from '@/lib/admin/types';
 import type { ExpenseCategory, PhaseStatus, MediaType, AnomalyStatus } from '@/lib/mustaf/types';
 
 export type ActionState = { error?: string; ok?: boolean } | null;
@@ -266,6 +267,45 @@ export async function assignRole(_prev: ActionState, formData: FormData): Promis
     return { ok: true };
   } catch (e) {
     return { error: e instanceof Error ? e.message : 'Action impossible.' };
+  }
+}
+
+/**
+ * Met un accès en stand by (`suspended`) ou le réactive (`active`) — employé de
+ * terrain comme prospecteur (§5).
+ *
+ * On ne supprime JAMAIS le compte : tâches, heures pointées, avances, fiches de
+ * prospection et virements restent en base et visibles dans l'admin. Seule la
+ * porte est fermée (user_roles.status + ban GoTrue), et l'action est tracée
+ * dans le journal d'audit.
+ */
+export async function setTeamMemberStatusAction(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  try {
+    const memberId = (formData.get('memberId') as string)?.trim();
+    const next = formData.get('status') as TeamMemberStatus;
+
+    if (!memberId) return { error: 'Membre manquant.' };
+    if (next !== 'active' && next !== 'suspended') return { error: 'Statut invalide.' };
+
+    // Garde : sur les vraies données, cette action écrit avec la clé service_role
+    // (qui contourne la RLS) et bloque un compte — le routage de proxy.ts ne suffit
+    // pas, une server action est un endpoint POST appelable directement (§5).
+    // En mode démo (données mock), rien de réel n'est écrit : on laisse passer.
+    if (process.env.NEXT_PUBLIC_DATA_SOURCE === 'supabase') {
+      const guard = await requireAdmin();
+      if (!guard.ok) return { error: guard.error };
+    }
+
+    await getAdminProvider().setTeamMemberStatus(memberId, next);
+
+    revalidatePath('/admin/employes');
+    revalidatePath('/admin/employes/[id]', 'page');
+    revalidatePath('/admin/prospection');
+    revalidatePath('/admin/equipe');
+    revalidatePath('/admin/audit');
+    return { ok: true };
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : 'Changement de statut impossible.' };
   }
 }
 

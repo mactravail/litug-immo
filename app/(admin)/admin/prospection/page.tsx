@@ -1,18 +1,18 @@
 import Link from 'next/link';
 import {
   MessageSquare, UserPlus, CheckCircle2, XCircle, Clock3,
-  Clock, CalendarDays, Phone, Mail, User, Banknote, PauseCircle,
+  Phone, Mail, User, Banknote,
 } from 'lucide-react';
 import { getAdminProvider } from '@/lib/admin/provider';
 import { ProspectionMarkRead } from '@/components/admin/ProspectionMarkRead';
 import { SendTransferForm } from '@/components/admin/SendTransferForm';
-import { ProspectorStatusToggle } from '@/components/admin/ProspectorStatusToggle';
+import { AccessStatusToggle, StandByBadge } from '@/components/admin/AccessStatusToggle';
 import {
   PROSPECT_NETWORK_LABEL, PROSPECT_CONTACT_LABEL,
   PROSPECT_OUTCOME_LABEL, PROSPECT_OUTCOME_STYLE,
 } from '@/lib/admin/labels';
 import { formatDate, formatFollowers, formatFcfa, formatDateShort } from '@/lib/utils';
-import type { ProspectEntry, ProspectorTransfer, ProspectorWorkDay } from '@/lib/admin/types';
+import type { ProspectEntry, ProspectorTransfer } from '@/lib/admin/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -120,11 +120,7 @@ export default async function AdminProspectionPage() {
                             <User size={15} className="text-muted" />
                           </div>
                           <p className="font-semibold text-text truncate">{m.displayName}</p>
-                          {m.status !== 'active' && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full shrink-0">
-                              <PauseCircle size={10} /> En stand by
-                            </span>
-                          )}
+                          {m.status !== 'active' && <StandByBadge />}
                         </div>
                         {contact && (
                           <div className="flex items-center gap-1.5 mt-1.5 ml-10">
@@ -198,10 +194,11 @@ export default async function AdminProspectionPage() {
 
                   {/* Accès au dashboard — stand by / réactivation */}
                   <div className="px-4 py-3 border-t border-stone-100">
-                    <ProspectorStatusToggle
-                      prospectorId={m.id}
-                      prospectorName={m.displayName}
+                    <AccessStatusToggle
+                      memberId={m.id}
+                      memberName={m.displayName}
                       status={m.status}
+                      keeps="Ses fiches, ses heures et ses virements restent enregistrés et visibles ici."
                     />
                   </div>
                 </div>

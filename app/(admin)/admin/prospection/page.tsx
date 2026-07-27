@@ -321,7 +321,7 @@ export default async function AdminProspectionPage() {
                       </td>
                       <td className="px-5 py-3 text-muted">{PROSPECT_NETWORK_LABEL[e.network]}</td>
                       <td className="px-5 py-3">
-                        <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                        <span className={`inline-block whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                           {PROSPECT_OUTCOME_LABEL[e.outcome]}
                         </span>
                       </td>
@@ -355,7 +355,7 @@ export default async function AdminProspectionPage() {
                         <p className="text-[11px] text-muted">{formatFollowers(e.followers)} abonnés</p>
                       )}
                     </div>
-                    <span className={`shrink-0 text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                    <span className={`shrink-0 whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                       {PROSPECT_OUTCOME_LABEL[e.outcome]}
                     </span>
                   </div>

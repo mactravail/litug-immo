@@ -118,7 +118,7 @@ export default async function ProspecteurProspectionPage({ params }: { params: P
                       </td>
                       <td className="px-5 py-3 text-muted">{PROSPECT_NETWORK_LABEL[e.network]}</td>
                       <td className="px-5 py-3">
-                        <span className={`inline-block text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                        <span className={`inline-block whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                           {PROSPECT_OUTCOME_LABEL[e.outcome]}
                         </span>
                       </td>
@@ -165,7 +165,7 @@ export default async function ProspecteurProspectionPage({ params }: { params: P
                       )}
                     </div>
                     <div className="flex flex-col items-end gap-1.5 shrink-0">
-                      <span className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
+                      <span className={`whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                         {PROSPECT_OUTCOME_LABEL[e.outcome]}
                       </span>
                       {e.status === 'sent' ? (

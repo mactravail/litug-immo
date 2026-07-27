@@ -1,4 +1,4 @@
-﻿import { Target, Clock } from 'lucide-react';
+﻿import { Target, Clock, Lock } from 'lucide-react';
 import Link from 'next/link';
 import { getCurrentProspector, getRealProspectorId } from '@/lib/employe/current';
 import { listMyProspects, countDraftProspects, listMyWorkDays } from '@/lib/employe/provider';
@@ -99,6 +99,11 @@ export default async function ProspectionPage({ searchParams }: { searchParams: 
       {/* Mon carnet — organisé par liste */}
       <section className="space-y-3">
         <p className="text-xs font-semibold text-muted uppercase tracking-wide">Mon carnet</p>
+        <p className="flex items-start gap-1.5 text-[11px] text-muted">
+          <Lock size={12} className="mt-0.5 shrink-0" />
+          Une fiche envoyée au superviseur est verrouillée : elle reste dans ton carnet,
+          mais elle ne peut plus être modifiée ni supprimée.
+        </p>
         <ProspectPipeline entries={entries} focusId={focus} />
       </section>
     </div>

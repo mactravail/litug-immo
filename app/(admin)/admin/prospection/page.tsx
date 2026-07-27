@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import {
   MessageSquare, UserPlus, CheckCircle2, XCircle, Clock3,
-  Phone, Mail, User, Banknote,
+  Phone, Mail, User, Banknote, Lock,
 } from 'lucide-react';
 import { getAdminProvider } from '@/lib/admin/provider';
 import { ProspectionMarkRead } from '@/components/admin/ProspectionMarkRead';
@@ -71,6 +71,11 @@ export default async function AdminProspectionPage() {
           <h1 className="font-display text-2xl sm:text-3xl font-semibold text-text">Prospection commerciale</h1>
           <p className="text-muted text-sm mt-1">
             Le carnet de bord des prospecteurs : qui a été démarché pour Sara, sur quel réseau, et le résultat.
+          </p>
+          <p className="flex items-start gap-1.5 text-[11px] text-muted mt-1.5">
+            <Lock size={12} className="mt-0.5 shrink-0" />
+            Tout ce qui arrive ici est définitif : une fiche transmise ne peut plus être
+            ni modifiée ni supprimée par son auteur, même avant un stand by.
           </p>
         </div>
         <Link

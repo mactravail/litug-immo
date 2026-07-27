@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Target, MessageSquare, Phone, User, Users, CalendarDays, Search } from 'lucide-react';
+import { Target, MessageSquare, Phone, User, Users, CalendarDays, Search, Lock } from 'lucide-react';
 import {
   PROSPECT_NETWORK_LABEL, PROSPECT_CONTACT_LABEL,
   PROSPECT_OUTCOME_LABEL, PROSPECT_OUTCOME_STYLE, PROSPECT_OUTCOME_TAB_LABEL,
@@ -159,7 +159,15 @@ export function ProspectPipeline({ entries, focusId }: { entries: ProspectEntry[
                   <span className={`whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_OUTCOME_STYLE[e.outcome]}`}>
                     {PROSPECT_OUTCOME_LABEL[e.outcome]}
                   </span>
-                  <span className={`text-[10px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_STATUS_STYLE[e.status]}`}>
+                  {/* Une fiche envoyée est verrouillée en base (migration 017) :
+                      le cadenas dit pourquoi elle n'a pas de bouton d'édition. */}
+                  <span
+                    className={`inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full border ${PROSPECT_STATUS_STYLE[e.status]}`}
+                    title={e.status === 'sent'
+                      ? 'Transmise au superviseur : verrouillée, plus modifiable ni supprimable.'
+                      : undefined}
+                  >
+                    {e.status === 'sent' && <Lock size={9} aria-hidden />}
                     {PROSPECT_STATUS_LABEL[e.status]}
                   </span>
                 </div>
